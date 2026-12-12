@@ -1,0 +1,45 @@
+{
+  "feature_schema_version": "direction-features-v1",
+  "majority": {
+    "version": "majority-v1",
+    "class_counts": {
+      "-1": 1376529,
+      "0": 1786770,
+      "1": 1298468
+    },
+    "chosen_class": 0,
+    "probabilities": [
+      0.3085165585742151,
+      0.4004624176923627,
+      0.2910210237334222
+    ],
+    "tie_break_order": [
+      0,
+      -1,
+      1
+    ]
+  },
+  "rules": {
+    "version": "rules-v1",
+    "return_lag": 10,
+    "deadband": 0.0005,
+    "rule": "BUY if ret>deadband; SELL if ret<-deadband; else NEUTRAL",
+    "feature_used": "ret_10"
+  },
+  "probability_order": [
+    "p_sell_hold",
+    "p_neutral",
+    "p_buy_hold"
+  ],
+  "class_order": [
+    "SELL_HOLD",
+    "NEUTRAL",
+    "BUY_HOLD"
+  ],
+  "train_source": {
+    "labels": "data/derived/labels.csv",
+    "split_config": "configs/split.json",
+    "selection": "eligible after SplitPlan.reason(train) is None",
+    "n_train_labels": 4461767
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "status": "draft",
+  "version": "direction-features-v1",
+  "lookback_steps": 64,
+  "input_columns": [
+    "rd_value",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume"
+  ],
+  "available_information": "closed_input_window_only",
+  "owner": "participant_3",
+  "window_rules": {
+    "order": "oldest_to_newest",
+    "same_symbol": true,
+    "same_segment_id": true,
+    "contiguous_minute_grid": true,
+    "reject_gaps_and_segment_crossings": true,
+    "forecast_key": "window_end_timestamp of last closed candle",
+    "as_of": "window_end_timestamp + 60000"
+  },
+  "undefined_policy": {
+    "division_by_zero": "safe_div returns 0.0; close/volume ratio features therefore become 0.0 or -1.0 as implied by (x/y - 1) with y=0 treated via default",
+    "flat_bar_high_eq_low": "close_loc = 0.5",
+    "non_finite_inputs": "reject window"
+  },
+  "features": [
+    {
+      "name": "ret_1",
+      "formula": "close[-1]/close[-2] - 1",
+      "depends_on": ["close"]
+    },
+    {
+      "name": "ret_3",
+      "formula": "close[-1]/close[-4] - 1",
+      "depends_on": ["close"]
+    },
+    {
+      "name": "ret_5",
+      "formula": "close[-1]/close[-6] - 1",
+      "depends_on": ["close"]
+    },
+    {
+      "name": "ret_10",
+      "formula": "close[-1]/close[-11] - 1",
+      "depends_on": ["close"]
+    },
+    {
+      "name": "ret_20",
+      "formula": "close[-1]/close[-21] - 1",
+      "depends_on": ["close"]
+    },
+    {
+      "name": "ret_32",
+      "formula": "close[-1]/close[-33] - 1",
+      "depends_on": ["close"]
+    },
+    {
+      "name": "mean_ret_1",
+      "formula": "mean_i=1..63 (close[i]/close[i-1] - 1)",
+      "depends_on": ["close"]
+    },
+    {
+      "name": "std_ret_1",
+      "formula": "population_std of one-bar close returns inside the window",
+      "depends_on": ["close"]
+    },
+    {
+      "name": "mean_range_pct",
+      "formula": "mean((high-low)/close) over the window",
+      "depends_on": ["high", "low", "close"]
+    },
+    {
+      "name": "mean_body_pct",
+      "formula": "mean(abs(close-open)/close) over the window",
+      "depends_on": ["open", "close"]
+    },
+    {
+      "name": "last_range_pct",
+      "formula": "(high[-1]-low[-1])/close[-1]",
+      "depends_on": ["high", "low", "close"]
+    },
+    {
+      "name": "last_body_pct",
+      "formula": "abs(close[-1]-open[-1])/close[-1]",
+      "depends_on": ["open", "close"]
+    },
+    {
+      "name": "vol_ret_1",
+      "formula": "volume[-1]/volume[-2] - 1",
+      "depends_on": ["volume"]
+    },
+    {
+      "name": "vol_rel_mean",
+      "formula": "volume[-1]/mean(volume) - 1",
+      "depends_on": ["volume"]
+    },
+    {
+      "name": "rd_last",
+      "formula": "rd_value[-1]",
+      "depends_on": ["rd_value"]
+    },
+    {
+      "name": "rd_delta_1",
+      "formula": "rd_value[-1] - rd_value[-2]",
+      "depends_on": ["rd_value"]
+    },
+    {
+      "name": "rd_delta_5",
+      "formula": "rd_value[-1] - rd_value[-6]",
+      "depends_on": ["rd_value"]
+    },
+    {
+      "name": "rd_delta_10",
+      "formula": "rd_value[-1] - rd_value[-11]",
+      "depends_on": ["rd_value"]
+    },
+    {
+      "name": "close_loc",
+      "formula": "0.5 if high[-1]==low[-1] else (close[-1]-low[-1])/(high[-1]-low[-1])",
+      "depends_on": ["high", "low", "close"]
+    }
+  ],
+  "normalization": {
+    "method": null,
+    "fit_on": "train_only",
+    "stored_with_model": true,
+    "note": "Learned scaling/selection is owned by participant 4 and stored in artifacts/model.joblib; this schema lists raw causal features only."
+  },
+  "forbidden_inputs": [
+    "future_bars_after_window_end",
+    "label",
+    "label_available_timestamp",
+    "signal_barrier"
+  ]
+}

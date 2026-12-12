@@ -38,3 +38,7 @@ venv/
 /build/
 /dist/
 node_modules/
+
+# Private delivery packages contain models, real windows and prediction CSVs.
+/*-participant-*-private/
+/*-participant-*-private.zip
