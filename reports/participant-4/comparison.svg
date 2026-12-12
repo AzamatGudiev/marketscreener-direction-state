@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="550" viewBox="0 0 1100 550" font-family="Arial, sans-serif">
+<title>Три метода на одних и тех же окнах · Валидация на рыночных данных</title>
+<rect x="0" y="0" width="1100" height="550" rx="7" fill="#f7fafc" opacity="1"/>
+<text x="44" y="44" text-anchor="start" font-size="19" font-weight="700" fill="#087865">1m   /   Валидация на рыночных данных   /   2026-10-17 — 2026-10-21 UTC</text>
+<text x="44" y="98" text-anchor="start" font-size="36" font-weight="700" fill="#152e45">Три метода на одних и тех же окнах</text>
+<text x="44" y="166" text-anchor="start" font-size="19" font-weight="700" fill="#465f72">Метод</text>
+<text x="252" y="166" text-anchor="start" font-size="19" font-weight="700" fill="#465f72">Macro F1  ·  от 0 до 1</text>
+<text x="732" y="166" text-anchor="start" font-size="19" font-weight="700" fill="#465f72">Accuracy</text>
+<text x="920" y="166" text-anchor="start" font-size="19" font-weight="700" fill="#465f72">Покрытие</text>
+<text x="44" y="229" text-anchor="start" font-size="24" font-weight="700" fill="#152e45">Модель</text>
+<rect x="252" y="207" width="320" height="24" rx="7" fill="#dce6ec" opacity="1"/>
+<rect x="252" y="207" width="154.16996837592043" height="24" rx="7" fill="#087865" opacity="1"/>
+<text x="593" y="229" text-anchor="start" font-size="23" font-weight="700" fill="#152e45">0.4818</text>
+<text x="732" y="229" text-anchor="start" font-size="23" font-weight="400" fill="#152e45">0.4822</text>
+<text x="920" y="229" text-anchor="start" font-size="23" font-weight="400" fill="#152e45">100.00%</text>
+<text x="44" y="313" text-anchor="start" font-size="24" font-weight="700" fill="#152e45">Частый класс</text>
+<rect x="252" y="291" width="320" height="24" rx="7" fill="#dce6ec" opacity="1"/>
+<rect x="252" y="291" width="60.871230233762226" height="24" rx="7" fill="#677e98" opacity="1"/>
+<text x="593" y="313" text-anchor="start" font-size="23" font-weight="700" fill="#152e45">0.1902</text>
+<text x="732" y="313" text-anchor="start" font-size="23" font-weight="400" fill="#152e45">0.3993</text>
+<text x="920" y="313" text-anchor="start" font-size="23" font-weight="400" fill="#152e45">100.00%</text>
+<text x="44" y="397" text-anchor="start" font-size="24" font-weight="700" fill="#152e45">Правило</text>
+<rect x="252" y="375" width="320" height="24" rx="7" fill="#dce6ec" opacity="1"/>
+<rect x="252" y="375" width="100.07364632183226" height="24" rx="7" fill="#3069a4" opacity="1"/>
+<text x="593" y="397" text-anchor="start" font-size="23" font-weight="700" fill="#152e45">0.3127</text>
+<text x="732" y="397" text-anchor="start" font-size="23" font-weight="400" fill="#152e45">0.3178</text>
+<text x="920" y="397" text-anchor="start" font-size="23" font-weight="400" fill="#152e45">100.00%</text>
+<text x="44" y="475" text-anchor="start" font-size="18" font-weight="400" fill="#152e45">Macro F1 учитывает только полученные ответы. В сквозной accuracy пропуски считаются ошибками.</text>
+<text x="44" y="514" text-anchor="start" font-size="17" font-weight="400" fill="#465f72">Источник данных — marketscreener.evaluation.evaluate_suite   ·   validation</text>
+</svg>

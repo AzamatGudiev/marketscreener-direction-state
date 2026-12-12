@@ -1,8 +1,19 @@
 {
-  "schema_version": "1.0.0", "status": "proposed_interface_for_participant_3",
+  "schema_version": "1.0.0", "status": "development", "owner": "participant_4",
   "split_config": "configs/split.json", "evaluation_config": "configs/evaluation.json",
+  "history": "data/derived/history.csv",
   "labels": "data/derived/labels.csv", "model_directory": "artifacts",
   "seed": 42, "fit_preprocessing_on": "train_only",
   "select_model_on": "validation_only", "test_access_during_selection": false,
-  "prediction_directory": "data/predictions", "feature_lookback_steps": 64
+  "prediction_directory": "data/predictions", "feature_lookback_steps": 64,
+  "model_version": "direction-v1",
+  "workers": 4,
+  "train_probe_rows": 20000,
+  "class_weight": "balanced",
+  "macro_f1_tolerance": 0.001,
+  "logistic": {"C": 1.0, "max_iter": 300, "solver": "lbfgs", "tol": 0.0001},
+  "boosting": {
+    "learning_rate": 0.09, "max_iter": 60, "max_leaf_nodes": 15,
+    "min_samples_leaf": 100, "l2_regularization": 1.0, "early_stopping": false
+  }
 }

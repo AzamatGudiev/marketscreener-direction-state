@@ -1,3 +1,10 @@
 # Participant 1 runtime: Python 3.12 standard library only.
 # No third-party runtime dependencies are required for validation or evaluation.
 # Model/service owners add their tested, exactly pinned dependencies before release.
+
+# Participant 4: training and CPU inference, Python 3.12
+numpy==2.3.5
+scipy==1.16.3
+scikit-learn==1.7.2
+joblib==1.5.2
+threadpoolctl==3.6.0

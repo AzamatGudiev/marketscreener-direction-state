@@ -1,0 +1,154 @@
+{
+  "bundle_version": "direction-bundle-v1",
+  "timeframe": "1m",
+  "lookback_steps": 64,
+  "input_columns": [
+    "rd_value",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume"
+  ],
+  "feature_names": [
+    "ret_1",
+    "ret_3",
+    "ret_5",
+    "ret_10",
+    "ret_20",
+    "ret_32",
+    "mean_ret_1",
+    "std_ret_1",
+    "mean_range_pct",
+    "mean_body_pct",
+    "last_range_pct",
+    "last_body_pct",
+    "vol_ret_1",
+    "vol_rel_mean",
+    "rd_last",
+    "rd_delta_1",
+    "rd_delta_5",
+    "rd_delta_10",
+    "close_loc"
+  ],
+  "class_order": [
+    -1,
+    0,
+    1
+  ],
+  "class_names": [
+    "SELL_HOLD",
+    "NEUTRAL",
+    "BUY_HOLD"
+  ],
+  "feature_schema_version": "direction-features-v1",
+  "feature_definition_sha256": "3a783cf6c38ed63e2ad5082d2bbe91a43b4ab22c7d5df211d2bd82199011421e",
+  "label_definition_version": "direction-labels-v1",
+  "label_definition_sha256": "61322c1f5c0cb48c7a03c918955f67f71f5e5fa92b87cb00915c38efbe659696",
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.7.2",
+    "joblib": "1.5.2",
+    "threadpoolctl": "3.6.0"
+  },
+  "input_sha256": {
+    "history": "f846fa062c8cdec58cfe07cb38cdf60a07d7879337ca63bbf7cb09154be479b0",
+    "labels": "45d035bddac197cd3a49e0f7a39cb953a82d48cfc3ce710d14471f5b2d09974c",
+    "split_config": "1346a8bb1e1d2a6fd77f0e9a129a419efb781f8faf13ec7a5e29011e059be647",
+    "evaluation_config": "333ef186fe755db1393b9f465c674169a594dbd327a55cd5d49b0f7adbe3a129"
+  },
+  "model_version": "direction-v1",
+  "dataset_version": "marketscreener-2026-10-v1",
+  "seed": 42,
+  "data_origin": "market",
+  "baselines": {
+    "feature_schema_version": "direction-features-v1",
+    "majority": {
+      "version": "majority-v1",
+      "class_counts": {
+        "-1": 1376529,
+        "0": 1786770,
+        "1": 1298468
+      },
+      "chosen_class": 0,
+      "probabilities": [
+        0.3085165585742151,
+        0.4004624176923627,
+        0.2910210237334222
+      ],
+      "tie_break_order": [
+        0,
+        -1,
+        1
+      ]
+    },
+    "rules": {
+      "version": "rules-v1",
+      "return_lag": 10,
+      "deadband": 0.0005,
+      "rule": "BUY if ret>deadband; SELL if ret<-deadband; else NEUTRAL",
+      "feature_used": "ret_10"
+    },
+    "probability_order": [
+      "p_sell_hold",
+      "p_neutral",
+      "p_buy_hold"
+    ],
+    "class_order": [
+      "SELL_HOLD",
+      "NEUTRAL",
+      "BUY_HOLD"
+    ]
+  },
+  "selected_candidate": "boosting-rd",
+  "algorithm": "HistGradientBoostingClassifier",
+  "use_rd": true,
+  "selected_features": [
+    "ret_1",
+    "ret_3",
+    "ret_5",
+    "ret_10",
+    "ret_20",
+    "ret_32",
+    "mean_ret_1",
+    "std_ret_1",
+    "mean_range_pct",
+    "mean_body_pct",
+    "last_range_pct",
+    "last_body_pct",
+    "vol_ret_1",
+    "vol_rel_mean",
+    "rd_last",
+    "rd_delta_1",
+    "rd_delta_5",
+    "rd_delta_10",
+    "close_loc"
+  ],
+  "preprocessing": "none",
+  "parameters": {
+    "categorical_features": "from_dtype",
+    "class_weight": "balanced",
+    "early_stopping": false,
+    "interaction_cst": null,
+    "l2_regularization": 1.0,
+    "learning_rate": 0.09,
+    "loss": "log_loss",
+    "max_bins": 255,
+    "max_depth": null,
+    "max_features": 1.0,
+    "max_iter": 60,
+    "max_leaf_nodes": 15,
+    "min_samples_leaf": 100,
+    "monotonic_cst": null,
+    "n_iter_no_change": 10,
+    "random_state": 42,
+    "scoring": "loss",
+    "tol": 1e-07,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "artifact_sha256": "8ec512305094150a31c0535acb4be8751ac76194c40abb3610f1089645e98881"
+}

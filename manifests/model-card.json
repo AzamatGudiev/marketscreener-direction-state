@@ -1,0 +1,768 @@
+{
+  "status": "selected_on_validation",
+  "model_version": "direction-v1",
+  "algorithm": "HistGradientBoostingClassifier",
+  "dataset_manifest": "manifests/dataset-manifest.json",
+  "split_config": "configs/split.json",
+  "feature_schema_version": "direction-features-v1",
+  "label_definition_version": "direction-labels-v1",
+  "training_command": "python -m marketscreener.train --config configs/training.json",
+  "seed": 42,
+  "validation_metrics": {
+    "expected_examples": 1600697,
+    "predicted_examples": 1600697,
+    "coverage": 1.0,
+    "status_counts": {
+      "OK": 1600697
+    },
+    "covered": {
+      "accuracy": 0.48220618892894784,
+      "macro_f1": 0.48178115117475134,
+      "macro_precision": 0.4874741430871805,
+      "macro_recall": 0.4970751558832511,
+      "weighted_f1": 0.4757934417920783,
+      "confusion_matrix": [
+        [
+          282137,
+          102007,
+          109626
+        ],
+        [
+          211714,
+          221658,
+          205714
+        ],
+        [
+          109165,
+          90605,
+          268071
+        ]
+      ],
+      "class_order": [
+        "SELL_HOLD",
+        "NEUTRAL",
+        "BUY_HOLD"
+      ],
+      "per_class": {
+        "SELL_HOLD": {
+          "code": -1,
+          "precision": 0.4678764742560728,
+          "recall": 0.5713935638050104,
+          "f1": 0.5144795794257038,
+          "support_covered": 493770,
+          "support_expected": 493770,
+          "end_to_end_recall": 0.5713935638050104
+        },
+        "NEUTRAL": {
+          "code": 0,
+          "precision": 0.5350568469838511,
+          "recall": 0.34683595009122403,
+          "f1": 0.4208605637600204,
+          "support_covered": 639086,
+          "support_expected": 639086,
+          "end_to_end_recall": 0.34683595009122403
+        },
+        "BUY_HOLD": {
+          "code": 1,
+          "precision": 0.4594891080216177,
+          "recall": 0.5729959537535189,
+          "f1": 0.5100033103385297,
+          "support_covered": 467841,
+          "support_expected": 467841,
+          "end_to_end_recall": 0.5729959537535189
+        }
+      },
+      "mean_max_probability": 0.4705660434847973,
+      "mean_multiclass_brier": 0.6047943831453618,
+      "log_loss": 1.0030664657876387,
+      "confidence_histogram": {
+        "0.5-0.7": 409665,
+        "0-0.5": 1131495,
+        "0.7-0.9": 56706,
+        "0.9-1": 2831
+      }
+    },
+    "end_to_end": {
+      "accuracy_with_missing_as_wrong": 0.48220618892894784,
+      "macro_recall_with_missing_as_wrong": 0.4970751558832511
+    },
+    "state_changes": {
+      "true_switches": 478929,
+      "predicted_switches": 633404,
+      "matched_switches": 296726,
+      "false_switches": 336678,
+      "false_switch_rate": 0.5315375337067654,
+      "missed_switches": 182203,
+      "missed_switch_rate": 0.3804384365949859,
+      "mean_detection_delay_minutes": 2.3473878258056255,
+      "delay_histogram_minutes": {
+        "0": 103567,
+        "1": 48273,
+        "2": 40077,
+        "3": 26378,
+        "4": 18981,
+        "5": 12454,
+        "6": 15516,
+        "7": 10501,
+        "8": 8927,
+        "9": 7763,
+        "10": 4289
+      },
+      "match_window_minutes": 10
+    },
+    "true_state_durations": {
+      "runs": 479404,
+      "mean_minutes": 3.3389312563099183,
+      "max_minutes": 240,
+      "histogram_minutes": {
+        "1": 171784,
+        "2": 87654,
+        "3": 55988,
+        "4": 51777,
+        "5": 31844,
+        "6": 23866,
+        "7": 14779,
+        "8": 10745,
+        "9": 7747,
+        "10": 6006,
+        "11": 4342,
+        "12": 2917,
+        "13": 2235,
+        "14": 1728,
+        "15": 1307,
+        "16": 1037,
+        "17": 737,
+        "18": 581,
+        "19": 435,
+        "20": 340,
+        "21": 249,
+        "22": 268,
+        "23": 182,
+        "24": 136,
+        "25": 94,
+        "26": 94,
+        "27": 62,
+        "28": 53,
+        "29": 54,
+        "30": 29,
+        "31": 30,
+        "32": 18,
+        "33": 34,
+        "34": 22,
+        "35": 17,
+        "36": 13,
+        "37": 7,
+        "38": 7,
+        "39": 12,
+        "40": 10,
+        "41": 13,
+        "42": 5,
+        "43": 9,
+        "44": 3,
+        "45": 6,
+        "46": 1,
+        "47": 3,
+        "48": 8,
+        "49": 8,
+        "50": 4,
+        "51": 2,
+        "52": 7,
+        "53": 4,
+        "54": 5,
+        "55": 3,
+        "56": 2,
+        "57": 6,
+        "58": 3,
+        "59": 4,
+        "60": 3,
+        "61": 1,
+        "62": 3,
+        "63": 2,
+        "64": 2,
+        "65": 2,
+        "66": 2,
+        "68": 1,
+        "69": 1,
+        "70": 2,
+        "71": 1,
+        "74": 1,
+        "75": 1,
+        "76": 1,
+        "77": 2,
+        "78": 2,
+        "79": 2,
+        "80": 2,
+        "84": 1,
+        "87": 2,
+        "89": 2,
+        "95": 1,
+        "96": 1,
+        "97": 1,
+        "107": 1,
+        "109": 1,
+        "116": 1,
+        "118": 1,
+        "120": 1,
+        "123": 1,
+        "124": 1,
+        "125": 1,
+        "126": 1,
+        "128": 1,
+        "132": 1,
+        "133": 1,
+        "140": 1,
+        "141": 1,
+        "145": 1,
+        "146": 1,
+        "147": 1,
+        "150": 1,
+        "160": 1,
+        "161": 1,
+        "162": 2,
+        "170": 1,
+        "172": 2,
+        "184": 1,
+        "202": 1,
+        "209": 1,
+        "240": 1
+      }
+    },
+    "predicted_state_durations": {
+      "runs": 633879,
+      "mean_minutes": 2.525240621632835,
+      "max_minutes": 914,
+      "histogram_minutes": {
+        "1": 324450,
+        "2": 115648,
+        "3": 70367,
+        "4": 42438,
+        "5": 30176,
+        "6": 13937,
+        "7": 8274,
+        "8": 6271,
+        "9": 4739,
+        "10": 5705,
+        "11": 3140,
+        "12": 1868,
+        "13": 1379,
+        "14": 1285,
+        "15": 592,
+        "16": 445,
+        "17": 325,
+        "18": 263,
+        "19": 271,
+        "20": 187,
+        "21": 127,
+        "22": 95,
+        "23": 106,
+        "24": 162,
+        "25": 122,
+        "26": 91,
+        "27": 90,
+        "28": 78,
+        "29": 168,
+        "30": 43,
+        "31": 43,
+        "32": 45,
+        "33": 38,
+        "34": 58,
+        "35": 29,
+        "36": 15,
+        "37": 18,
+        "38": 19,
+        "39": 45,
+        "40": 44,
+        "41": 20,
+        "42": 24,
+        "43": 25,
+        "44": 85,
+        "45": 9,
+        "46": 9,
+        "47": 4,
+        "48": 10,
+        "49": 24,
+        "50": 12,
+        "51": 11,
+        "52": 17,
+        "53": 12,
+        "54": 26,
+        "55": 32,
+        "56": 14,
+        "57": 13,
+        "58": 15,
+        "59": 42,
+        "60": 5,
+        "61": 1,
+        "62": 5,
+        "63": 7,
+        "64": 8,
+        "65": 3,
+        "66": 6,
+        "67": 2,
+        "68": 4,
+        "69": 14,
+        "70": 4,
+        "71": 2,
+        "72": 4,
+        "73": 6,
+        "74": 16,
+        "75": 1,
+        "76": 1,
+        "77": 2,
+        "79": 6,
+        "80": 2,
+        "81": 3,
+        "82": 2,
+        "84": 2,
+        "85": 2,
+        "86": 3,
+        "87": 2,
+        "88": 2,
+        "89": 14,
+        "90": 2,
+        "92": 1,
+        "94": 2,
+        "95": 2,
+        "96": 1,
+        "97": 3,
+        "98": 4,
+        "99": 3,
+        "100": 3,
+        "101": 2,
+        "102": 5,
+        "103": 1,
+        "104": 6,
+        "106": 1,
+        "107": 2,
+        "108": 5,
+        "109": 1,
+        "110": 1,
+        "113": 3,
+        "114": 3,
+        "115": 5,
+        "116": 4,
+        "117": 2,
+        "118": 3,
+        "119": 8,
+        "122": 3,
+        "123": 1,
+        "127": 1,
+        "129": 1,
+        "131": 1,
+        "132": 1,
+        "133": 1,
+        "134": 3,
+        "136": 2,
+        "139": 5,
+        "141": 1,
+        "144": 2,
+        "148": 1,
+        "149": 2,
+        "152": 2,
+        "153": 1,
+        "154": 3,
+        "159": 2,
+        "163": 1,
+        "164": 1,
+        "168": 1,
+        "169": 1,
+        "175": 1,
+        "176": 1,
+        "179": 2,
+        "180": 1,
+        "182": 1,
+        "184": 1,
+        "189": 1,
+        "192": 1,
+        "193": 1,
+        "194": 1,
+        "200": 1,
+        "202": 1,
+        "204": 1,
+        "209": 3,
+        "211": 1,
+        "214": 2,
+        "216": 1,
+        "219": 1,
+        "224": 1,
+        "226": 1,
+        "229": 1,
+        "235": 2,
+        "239": 2,
+        "293": 1,
+        "316": 1,
+        "321": 1,
+        "344": 1,
+        "354": 1,
+        "477": 1,
+        "562": 1,
+        "596": 1,
+        "657": 1,
+        "694": 1,
+        "914": 1
+      }
+    }
+  },
+  "final_test_metrics": null,
+  "probabilities_calibrated": false,
+  "limitations": [
+    "Выбор сделан по validation. Test остаётся у тимлида до фиксации релиза.",
+    "Вероятности при балансировке классов не калибровались. Низкая уверенность не означает NEUTRAL.",
+    "Исторический RD может отличаться от динамического. Доступность RD на закрытии требует проверки.",
+    "Время свечи принято за начало минуты UTC. Прогноз доступен только на закрытии.",
+    "Одна общая модель для инструментов, без памяти о предыдущем ответе. Возможны частые смены класса."
+  ],
+  "owner": "participant_4",
+  "bundle_version": "direction-bundle-v1",
+  "timeframe": "1m",
+  "lookback_steps": 64,
+  "input_columns": [
+    "rd_value",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume"
+  ],
+  "feature_names": [
+    "ret_1",
+    "ret_3",
+    "ret_5",
+    "ret_10",
+    "ret_20",
+    "ret_32",
+    "mean_ret_1",
+    "std_ret_1",
+    "mean_range_pct",
+    "mean_body_pct",
+    "last_range_pct",
+    "last_body_pct",
+    "vol_ret_1",
+    "vol_rel_mean",
+    "rd_last",
+    "rd_delta_1",
+    "rd_delta_5",
+    "rd_delta_10",
+    "close_loc"
+  ],
+  "class_order": [
+    -1,
+    0,
+    1
+  ],
+  "class_names": [
+    "SELL_HOLD",
+    "NEUTRAL",
+    "BUY_HOLD"
+  ],
+  "feature_definition_sha256": "3a783cf6c38ed63e2ad5082d2bbe91a43b4ab22c7d5df211d2bd82199011421e",
+  "label_definition_sha256": "61322c1f5c0cb48c7a03c918955f67f71f5e5fa92b87cb00915c38efbe659696",
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.7.2",
+    "joblib": "1.5.2",
+    "threadpoolctl": "3.6.0"
+  },
+  "input_sha256": {
+    "history": "f846fa062c8cdec58cfe07cb38cdf60a07d7879337ca63bbf7cb09154be479b0",
+    "labels": "45d035bddac197cd3a49e0f7a39cb953a82d48cfc3ce710d14471f5b2d09974c",
+    "split_config": "1346a8bb1e1d2a6fd77f0e9a129a419efb781f8faf13ec7a5e29011e059be647",
+    "evaluation_config": "333ef186fe755db1393b9f465c674169a594dbd327a55cd5d49b0f7adbe3a129"
+  },
+  "dataset_version": "marketscreener-2026-10-v1",
+  "data_origin": "market",
+  "baselines": {
+    "feature_schema_version": "direction-features-v1",
+    "majority": {
+      "version": "majority-v1",
+      "class_counts": {
+        "-1": 1376529,
+        "0": 1786770,
+        "1": 1298468
+      },
+      "chosen_class": 0,
+      "probabilities": [
+        0.3085165585742151,
+        0.4004624176923627,
+        0.2910210237334222
+      ],
+      "tie_break_order": [
+        0,
+        -1,
+        1
+      ]
+    },
+    "rules": {
+      "version": "rules-v1",
+      "return_lag": 10,
+      "deadband": 0.0005,
+      "rule": "BUY if ret>deadband; SELL if ret<-deadband; else NEUTRAL",
+      "feature_used": "ret_10"
+    },
+    "probability_order": [
+      "p_sell_hold",
+      "p_neutral",
+      "p_buy_hold"
+    ],
+    "class_order": [
+      "SELL_HOLD",
+      "NEUTRAL",
+      "BUY_HOLD"
+    ]
+  },
+  "selected_candidate": "boosting-rd",
+  "use_rd": true,
+  "selected_features": [
+    "ret_1",
+    "ret_3",
+    "ret_5",
+    "ret_10",
+    "ret_20",
+    "ret_32",
+    "mean_ret_1",
+    "std_ret_1",
+    "mean_range_pct",
+    "mean_body_pct",
+    "last_range_pct",
+    "last_body_pct",
+    "vol_ret_1",
+    "vol_rel_mean",
+    "rd_last",
+    "rd_delta_1",
+    "rd_delta_5",
+    "rd_delta_10",
+    "close_loc"
+  ],
+  "preprocessing": "none",
+  "parameters": {
+    "categorical_features": "from_dtype",
+    "class_weight": "balanced",
+    "early_stopping": false,
+    "interaction_cst": null,
+    "l2_regularization": 1.0,
+    "learning_rate": 0.09,
+    "loss": "log_loss",
+    "max_bins": 255,
+    "max_depth": null,
+    "max_features": 1.0,
+    "max_iter": 60,
+    "max_leaf_nodes": 15,
+    "min_samples_leaf": 100,
+    "monotonic_cst": null,
+    "n_iter_no_change": 10,
+    "random_state": 42,
+    "scoring": "loss",
+    "tol": 1e-07,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "artifact_sha256": "8ec512305094150a31c0535acb4be8751ac76194c40abb3610f1089645e98881",
+  "train_probe": {
+    "scope": "train_only",
+    "rows": 20000,
+    "order": "symbol,timestamp",
+    "symbols": [
+      "0G"
+    ],
+    "seconds": 0.37680879999970784
+  },
+  "train_counts": {
+    "-1": 1376529,
+    "0": 1786770,
+    "1": 1298468
+  },
+  "selection_reason": "При общем покрытии 100.00% лучший Macro F1 среди кандидатов составил 0.48178. В пределах 0.001 от лучшего результата приоритет у меньшей доли смен между соседними ответами, затем у варианта без RD и более дешёвой линейной модели. Выбранный вариант дал Macro F1 0.48178. Пакетный прогноз по таблице validation занял 7.41 с без расчёта признаков.",
+  "comparisons": {
+    "majority": {
+      "covered_macro_f1_difference": 0.29155855669424435,
+      "coverage_difference": 0.0,
+      "end_to_end_accuracy_difference": 0.08295136431192163,
+      "covered_f1_has_same_expected_corpus_but_may_have_different_answered_subsets": true
+    },
+    "rules": {
+      "covered_macro_f1_difference": 0.16905100641902554,
+      "coverage_difference": 0.0,
+      "end_to_end_accuracy_difference": 0.16437839266269633,
+      "covered_f1_has_same_expected_corpus_but_may_have_different_answered_subsets": true
+    }
+  },
+  "validation_slices": {
+    "Последняя свеча с нулевым объёмом": {
+      "count": 307849,
+      "coverage": 1.0,
+      "accuracy": 0.5536123229245506,
+      "macro_f1": 0.500364861069841,
+      "class_f1": {
+        "-1": 0.4263434566698416,
+        "0": 0.6475836683459705,
+        "1": 0.42716745819371116
+      },
+      "confusion_matrix": [
+        [
+          29319,
+          46136,
+          6370
+        ],
+        [
+          19999,
+          114531,
+          19010
+        ],
+        [
+          6394,
+          39511,
+          26579
+        ]
+      ]
+    },
+    "Последняя свеча с ненулевым объёмом": {
+      "count": 1292848,
+      "coverage": 1.0,
+      "accuracy": 0.46520317933740085,
+      "macro_f1": 0.4514925826272828,
+      "class_f1": {
+        "-1": 0.5271165255319527,
+        "0": 0.30623551036393104,
+        "1": 0.5211257119859647
+      },
+      "confusion_matrix": [
+        [
+          252818,
+          55871,
+          103256
+        ],
+        [
+          191715,
+          107127,
+          186704
+        ],
+        [
+          102771,
+          51094,
+          241492
+        ]
+      ]
+    },
+    "От 64 до 128 свечей с начала сегмента": {
+      "count": 30579,
+      "coverage": 1.0,
+      "accuracy": 0.48850518329572584,
+      "macro_f1": 0.48974370125567807,
+      "class_f1": {
+        "-1": 0.5150475053474606,
+        "0": 0.44264356573983515,
+        "1": 0.5115400326797386
+      },
+      "confusion_matrix": [
+        [
+          5177,
+          2070,
+          1970
+        ],
+        [
+          4005,
+          4752,
+          4006
+        ],
+        [
+          1704,
+          1886,
+          5009
+        ]
+      ]
+    },
+    "Сегмент длиннее 128 свечей к моменту прогноза": {
+      "count": 1570118,
+      "coverage": 1.0,
+      "accuracy": 0.48208351219462486,
+      "macro_f1": 0.4816168091152129,
+      "class_f1": {
+        "-1": 0.5144689755480489,
+        "0": 0.4204073128304026,
+        "1": 0.5099741389671871
+      },
+      "confusion_matrix": [
+        [
+          276960,
+          99937,
+          107656
+        ],
+        [
+          207709,
+          216906,
+          201708
+        ],
+        [
+          107461,
+          88719,
+          263062
+        ]
+      ]
+    },
+    "Уверенность ниже 0,50": {
+      "count": 1131495,
+      "coverage": 1.0,
+      "accuracy": 0.42317553325467633,
+      "macro_f1": 0.4236622991802615,
+      "class_f1": {
+        "-1": 0.43931317000505415,
+        "0": 0.3960199259491364,
+        "1": 0.43565380158659417
+      },
+      "confusion_matrix": [
+        [
+          165151,
+          85246,
+          91592
+        ],
+        [
+          155887,
+          154823,
+          154077
+        ],
+        [
+          88833,
+          77039,
+          158847
+        ]
+      ]
+    },
+    "Уверенность от 0,50": {
+      "count": 469202,
+      "coverage": 1.0,
+      "accuracy": 0.624560423868611,
+      "macro_f1": 0.6163696400520533,
+      "class_f1": {
+        "-1": 0.6783252059862115,
+        "0": 0.4924095910646465,
+        "1": 0.6783741231053019
+      },
+      "confusion_matrix": [
+        [
+          116986,
+          16761,
+          18034
+        ],
+        [
+          55827,
+          66835,
+          51637
+        ],
+        [
+          20332,
+          13566,
+          109224
+        ]
+      ]
+    }
+  },
+  "validation_index_sha256": "914800875b04ed822a26fff2c3a4b101a71dddf62bfce5cd1b1022cd1f205239",
+  "validation_csv_sha256": {
+    "model": "5b7f9c7e9c4c0c733327571c4db1fbc01148f301d973b708887321f20c9944ce",
+    "majority": "8eb6dbdb73e46315338b0bf4dfcd66a38e01d4e8519859988388b2576990a9df",
+    "rules": "c590f4c8cf023c4c29af8306a92675ac84807017bc20fc3f06373108eb1fca2f"
+  }
+}

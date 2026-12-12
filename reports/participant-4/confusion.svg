@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="550" viewBox="0 0 1100 550" font-family="Arial, sans-serif">
+<title>Какие классы путает модель · Валидация на рыночных данных</title>
+<rect x="0" y="0" width="1100" height="550" rx="7" fill="#f7fafc" opacity="1"/>
+<text x="44" y="44" text-anchor="start" font-size="19" font-weight="700" fill="#087865">1m   /   Валидация на рыночных данных   /   2026-10-17 — 2026-10-21 UTC</text>
+<text x="44" y="98" text-anchor="start" font-size="36" font-weight="700" fill="#152e45">Какие классы путает модель</text>
+<text x="44" y="164" text-anchor="start" font-size="18" font-weight="700" fill="#465f72">Эталон ↓   Прогноз →</text>
+<text x="380" y="164" text-anchor="middle" font-size="20" font-weight="700" fill="#465f72">SELL_HOLD</text>
+<text x="44" y="226" text-anchor="start" font-size="22" font-weight="700" fill="#152e45">SELL_HOLD</text>
+<rect x="251" y="180" width="258" height="78" rx="7" fill="#087865" opacity="0.3099852967981044"/>
+<text x="380" y="213" text-anchor="middle" font-size="27" font-weight="700" fill="#152e45">282 137</text>
+<text x="380" y="241" text-anchor="middle" font-size="19" font-weight="400" fill="#152e45">57.1%</text>
+<rect x="521" y="180" width="258" height="78" rx="7" fill="#dc6544" opacity="0.15676699677987727"/>
+<text x="650" y="213" text-anchor="middle" font-size="27" font-weight="700" fill="#152e45">102 007</text>
+<text x="650" y="241" text-anchor="middle" font-size="19" font-weight="400" fill="#152e45">20.7%</text>
+<rect x="791" y="180" width="258" height="78" rx="7" fill="#dc6544" opacity="0.16324770642201836"/>
+<text x="920" y="213" text-anchor="middle" font-size="27" font-weight="700" fill="#152e45">109 626</text>
+<text x="920" y="241" text-anchor="middle" font-size="19" font-weight="400" fill="#152e45">22.2%</text>
+<text x="650" y="164" text-anchor="middle" font-size="20" font-weight="700" fill="#465f72">NEUTRAL</text>
+<text x="44" y="312" text-anchor="start" font-size="22" font-weight="700" fill="#152e45">NEUTRAL</text>
+<rect x="251" y="266" width="258" height="78" rx="7" fill="#dc6544" opacity="0.20913601612302568"/>
+<text x="380" y="299" text-anchor="middle" font-size="27" font-weight="700" fill="#152e45">211 714</text>
+<text x="380" y="327" text-anchor="middle" font-size="19" font-weight="400" fill="#152e45">33.1%</text>
+<rect x="521" y="266" width="258" height="78" rx="7" fill="#087865" opacity="0.2156710990383141"/>
+<text x="650" y="299" text-anchor="middle" font-size="27" font-weight="700" fill="#152e45">221 658</text>
+<text x="650" y="327" text-anchor="middle" font-size="19" font-weight="400" fill="#152e45">34.7%</text>
+<rect x="791" y="266" width="258" height="78" rx="7" fill="#dc6544" opacity="0.20519288483866022"/>
+<text x="920" y="299" text-anchor="middle" font-size="27" font-weight="700" fill="#152e45">205 714</text>
+<text x="920" y="327" text-anchor="middle" font-size="19" font-weight="400" fill="#152e45">32.2%</text>
+<text x="920" y="164" text-anchor="middle" font-size="20" font-weight="700" fill="#465f72">BUY_HOLD</text>
+<text x="44" y="398" text-anchor="start" font-size="22" font-weight="700" fill="#152e45">BUY_HOLD</text>
+<rect x="251" y="352" width="258" height="78" rx="7" fill="#dc6544" opacity="0.16800188525588822"/>
+<text x="380" y="385" text-anchor="middle" font-size="27" font-weight="700" fill="#152e45">109 165</text>
+<text x="380" y="413" text-anchor="middle" font-size="19" font-weight="400" fill="#152e45">23.3%</text>
+<rect x="521" y="352" width="258" height="78" rx="7" fill="#dc6544" opacity="0.15133981416763387"/>
+<text x="650" y="385" text-anchor="middle" font-size="27" font-weight="700" fill="#152e45">90 605</text>
+<text x="650" y="413" text-anchor="middle" font-size="19" font-weight="400" fill="#152e45">19.4%</text>
+<rect x="791" y="352" width="258" height="78" rx="7" fill="#087865" opacity="0.3106583005764779"/>
+<text x="920" y="385" text-anchor="middle" font-size="27" font-weight="700" fill="#152e45">268 071</text>
+<text x="920" y="413" text-anchor="middle" font-size="19" font-weight="400" fill="#152e45">57.3%</text>
+<text x="44" y="475" text-anchor="start" font-size="18" font-weight="400" fill="#152e45">В ячейках число ответов и доля внутри строки. Зелёная диагональ показывает верные прогнозы.</text>
+<text x="44" y="514" text-anchor="start" font-size="17" font-weight="400" fill="#465f72">Источник данных — marketscreener.evaluation.evaluate_suite   ·   validation</text>
+</svg>
