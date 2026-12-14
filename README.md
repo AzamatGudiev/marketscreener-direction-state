@@ -16,6 +16,8 @@ validation. Сервис подключает участник 5. Финальн
 
 ```sh
 python3 scripts/bootstrap.py
+.venv/bin/python -m ensurepip
+.venv/bin/python -m pip install -r requirements-test.txt
 .venv/bin/python scripts/project.py reproduce --mode smoke
 ```
 
@@ -24,8 +26,8 @@ Bootstrap использует доступный Python 3.12, включая ш
 версии не перезаписывается. Обычная альтернатива: `python3.12 -m venv .venv --without-pip`.
 
 В Windows используется `.venv\Scripts\python.exe`. Проверки участника 1
-работают без сторонних пакетов. Для модельных тестов и инференса установите
-зависимости по инструкции ниже.
+работают без сторонних пакетов; тесты схем сервиса требуют `requirements-test.txt`.
+Для модельных тестов и инференса установите зависимости по инструкции ниже.
 
 ## Модель направления 1m · участник 4
 

@@ -33,14 +33,28 @@
       "const": "1m"
     },
     "window_end_timestamp": {
-      "type": "integer",
-      "minimum": 0,
-      "multipleOf": 60000
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "multipleOf": 60000
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "as_of_timestamp": {
-      "type": "integer",
-      "minimum": 0,
-      "multipleOf": 60000
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "multipleOf": 60000
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "generated_at": {
       "type": "string",
@@ -132,6 +146,16 @@
       },
       "then": {
         "properties": {
+          "window_end_timestamp": {
+            "type": "integer",
+            "minimum": 0,
+            "multipleOf": 60000
+          },
+          "as_of_timestamp": {
+            "type": "integer",
+            "minimum": 0,
+            "multipleOf": 60000
+          },
           "prediction": {
             "type": "integer"
           },

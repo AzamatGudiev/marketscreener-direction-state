@@ -25,7 +25,7 @@ from collections import deque
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
-from marketscreener.common import iso_ms, load_json, sha256_file, utc_ms, utc_now, write_json
+from marketscreener.common import ValidationError, iso_ms, load_json, sha256_file, utc_ms, utc_now, write_json
 from marketscreener.receiver import LocalReceiver
 from marketscreener.service import Service, load_model, make_handler
 
@@ -269,7 +269,8 @@ class ServiceIntegrationTests(unittest.TestCase):
     def test_swapped_columns(self):
         request, now_ms = self.first_case()
         request["featureColumns"] = ["open", "rd_value", "high", "low", "close", "volume"]
-        self.assertEqual(self.run_one(request, now_ms)["status"], "INVALID")
+        with self.assertRaises(ValidationError):
+            self.run_one(request, now_ms)
         self.passed["swapped_columns"] = True
 
     def test_missing_or_broken_model(self):

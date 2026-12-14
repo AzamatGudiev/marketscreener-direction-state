@@ -25,7 +25,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from .common import MINUTE_MS, ValidationError, load_json, sha256_file, utc_ms, utc_now
-from .contracts import validate_request
+from .contracts import validate_envelope, validate_request
 from .receiver import LocalReceiver, deliver
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -34,6 +34,14 @@ MODEL_SHA_ENV = "MARKETSCREENER_MODEL_SHA256"
 VERSION_FIELDS = ("model_version", "feature_schema_version", "label_definition_version")
 
 log = logging.getLogger("marketscreener.service")
+
+
+class DeliveryFailure(RuntimeError):
+    """At least one result was not acknowledged; retain all batch diagnostics for HTTP 503."""
+
+    def __init__(self, results: list[dict]):
+        super().__init__("Result delivery failed; retry the request")
+        self.results = results
 
 
 def load_model(root: Path, expected_sha256: str | None = None):
@@ -94,31 +102,23 @@ class Service:
 
     # ---- request processing ------------------------------------------------------------
     def process(self, payload, now_ms: int | None = None) -> list[dict]:
-        """Return one result per item. Raises ValidationError only for an unusable envelope."""
+        """Preflight the envelope, then return one result per item or raise DeliveryFailure."""
         now_ms = self.clock() if now_ms is None else now_ms
-        items = payload.get("items") if isinstance(payload, dict) else None
-        if not isinstance(items, list) or not items:
-            raise ValidationError("Request must be an object with a nonempty items array")
-        for index, item in enumerate(items):
-            symbol = item.get("symbol") if isinstance(item, dict) else None
-            if not isinstance(symbol, str) or not symbol or symbol != symbol.strip():
-                raise ValidationError(f"items[{index}] needs a nonempty unpadded symbol")
-        seen, results = set(), []
-        for item in items:
-            key = (item["symbol"], repr(item.get("windowEndTimestamp")))
-            if key in seen:
-                result = self._refusal(item, "INVALID", "Duplicate symbol/window in request")
-            else:
-                seen.add(key)
-                try:
-                    result = self._process_item(payload, item, now_ms)
-                except Exception as exc:  # safety net: an unexpected bug never becomes a prediction
-                    log.exception("processing failed for %s", item["symbol"])
-                    result = self._refusal(item, "ERROR", f"Processing failed: {type(exc).__name__}")
+        validate_envelope(payload, now_ms=now_ms)
+        results, delivery_failed = [], False
+        for item in payload["items"]:
+            try:
+                result, failed = self._process_item(payload, item, now_ms)
+                delivery_failed |= failed
+            except Exception as exc:  # safety net: an unexpected bug never becomes a prediction
+                log.exception("processing failed for %s", item["symbol"])
+                result = self._refusal(item, "ERROR", f"Processing failed: {type(exc).__name__}")
             results.append(result)
+        if delivery_failed:
+            raise DeliveryFailure(results)
         return results
 
-    def _process_item(self, payload: dict, item: dict, now_ms: int) -> dict:
+    def _process_item(self, payload: dict, item: dict, now_ms: int) -> tuple[dict, bool]:
         started = time.perf_counter()
         single = dict(payload, items=[item])  # predict_ready accepts exactly one item
         try:
@@ -134,10 +134,15 @@ class Service:
                 result = self._refusal(item, "MODEL_UNAVAILABLE", self.model_error)
             else:
                 result = self._predict_item(single, item, now_ms)
-        self._log(result, started)
+        delivery_failed = False
         if result["status"] == "OK" and self.receiver is not None:
-            self._deliver(result)
-        return result
+            try:
+                self._deliver(result)
+            except Exception as exc:
+                result = self._refusal(item, "ERROR", f"Delivery failed: {type(exc).__name__}: {exc}")
+                delivery_failed = True
+        self._log(result, started)
+        return result, delivery_failed
 
     def _predict_item(self, single: dict, item: dict, now_ms: int) -> dict:
         predict = self._predict
@@ -171,7 +176,7 @@ class Service:
     def _refusal(self, item: dict, status: str, reason: str) -> dict:
         """Diagnostic answer: no class and no probabilities, reason filled. Never NEUTRAL."""
         end = item.get("windowEndTimestamp")
-        end = end if type(end) is int else None  # empty WARMUP windows have no end timestamp
+        end = end if type(end) is int and end >= 0 and end % MINUTE_MS == 0 else None
         return {
             "schema_version": SCHEMA_VERSION,
             "symbol": item["symbol"],
@@ -198,6 +203,7 @@ class Service:
         except Exception as exc:  # a client retry of the same window is safe: the receiver deduplicates
             log.error(json.dumps({"event": "delivery_failed", "processing_id": result["processing_id"],
                                   "error": f"{type(exc).__name__}: {exc}"}))
+            raise
 
     def _log(self, result: dict, started: float) -> None:
         log.info(json.dumps({
@@ -238,6 +244,9 @@ def make_handler(service: Service, max_body_bytes: int = 1_048_576):
             try:
                 payload = json.loads(self.rfile.read(length).decode("utf-8"))
                 results = service.process(payload)
+            except DeliveryFailure as exc:
+                self._send(503, {"results": exc.results})
+                return
             except (ValueError, UnicodeDecodeError) as exc:  # bad JSON or unusable envelope
                 self._send(400, {"error": str(exc)})
                 return

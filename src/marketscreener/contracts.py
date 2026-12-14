@@ -10,7 +10,8 @@ from .common import MINUTE_MS, ValidationError, require_int, utc_ms
 FEATURE_COLUMNS = ["rd_value", "open", "high", "low", "close", "volume"]
 
 
-def validate_request(payload, *, now_ms=None, max_age_ms=120_000):
+def validate_envelope(payload, *, now_ms=None):
+    """Validate batch headers and identities before inference or delivery can begin."""
     if not isinstance(payload, dict):
         raise ValidationError("Request must be an object")
     required = {"schema_version", "timeframe", "lookbackSteps", "featureColumns", "generatedAt", "items"}
@@ -22,6 +23,8 @@ def validate_request(payload, *, now_ms=None, max_age_ms=120_000):
         raise ValidationError("lookbackSteps must be integer 64")
     if payload["featureColumns"] != FEATURE_COLUMNS:
         raise ValidationError("featureColumns order must be rd_value,open,high,low,close,volume")
+    if not isinstance(payload["generatedAt"], str):
+        raise ValidationError("generatedAt must be a UTC timestamp string")
     generated = utc_ms(payload["generatedAt"])
     now_ms = int(datetime.now(timezone.utc).timestamp() * 1000) if now_ms is None else now_ms
     if generated > now_ms + 5000:
@@ -29,13 +32,27 @@ def validate_request(payload, *, now_ms=None, max_age_ms=120_000):
     if not isinstance(payload["items"], list) or not payload["items"]:
         raise ValidationError("items must be a nonempty array")
     seen = set()
+    for item in payload["items"]:
+        if not isinstance(item, dict):
+            raise ValidationError("Each item must be an object")
+        symbol = item.get("symbol")
+        if not isinstance(symbol, str) or not symbol or symbol != symbol.strip():
+            raise ValidationError("Item symbol must be a nonempty unpadded string")
+        # Invalid bounds still get a per-window INVALID response; they may be unhashable.
+        key = symbol, repr(item.get("windowEndTimestamp"))
+        if key in seen:
+            raise ValidationError("Duplicate symbol/window in request")
+        seen.add(key)
+    return generated, now_ms
+
+
+def validate_request(payload, *, now_ms=None, max_age_ms=120_000):
+    generated, now_ms = validate_envelope(payload, now_ms=now_ms)
     results = []
     fields = {"symbol", "state", "reason", "pointsCount", "windowStartTimestamp", "windowEndTimestamp", "timestamps", "features"}
     for item in payload["items"]:
         if not isinstance(item, dict) or set(item) != fields:
             raise ValidationError(f"Item fields must be exactly {sorted(fields)}")
-        if not isinstance(item["symbol"], str) or not item["symbol"] or item["symbol"] != item["symbol"].strip():
-            raise ValidationError("Item symbol must be a nonempty unpadded string")
         if item["state"] not in ("READY", "WARMUP", "STALE", "INVALID") or not isinstance(item["reason"], str):
             raise ValidationError("Invalid input state or reason")
         if not isinstance(item["timestamps"], list) or not isinstance(item["features"], list):
@@ -55,10 +72,6 @@ def validate_request(payload, *, now_ms=None, max_age_ms=120_000):
                 raise ValidationError("Window bounds must match the actual first/last source timestamps")
         elif start is not None or end is not None:
             raise ValidationError("Empty input requires null window bounds")
-        key = item["symbol"], end
-        if key in seen:
-            raise ValidationError("Duplicate symbol/window in request")
-        seen.add(key)
         for row in item["features"]:
             if not isinstance(row, list) or len(row) != 6:
                 raise ValidationError("Each feature row must contain exactly 6 values")

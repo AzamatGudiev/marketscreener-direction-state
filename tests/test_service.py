@@ -1,25 +1,31 @@
 """Service logic on the artificial fixture with a stand-in model.
 
-Standard library only, so these tests also run in CI without ML packages.
+Uses requirements-test.txt; no ML packages are needed for these tests.
 The real model and real windows are checked in test_service_integration.py.
 """
 
 import copy
 import http.client
 import json
+import runpy
 import sqlite3
 import tempfile
 import threading
 import unittest
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+from unittest.mock import patch
 
-from marketscreener.common import CLASS_NAMES, load_json, utc_ms
+from jsonschema import Draft202012Validator, FormatChecker
+
+from marketscreener.common import CLASS_NAMES, ValidationError, load_json, utc_ms
 from marketscreener.receiver import LocalReceiver, deliver
 from marketscreener.service import Service, load_model, make_handler
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = load_json(ROOT / "schemas/prediction.schema.json")
+Draft202012Validator.check_schema(SCHEMA)
+VALIDATOR = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
 NOW = utc_ms("2026-10-17T12:01:00Z")
 FAKE_BUNDLE = {"model_version": "fake-v0", "feature_schema_version": "direction-features-v1",
                "label_definition_version": "direction-labels-v1"}
@@ -36,7 +42,8 @@ def fake_predict(bundle, request, *, now_ms=None):
 
 
 def check_result_shape(test, result):
-    """Field set and OK/refusal rules of schemas/prediction.schema.json."""
+    """Validate the actual schema as well as semantic OK/refusal rules."""
+    VALIDATOR.validate(result)
     test.assertEqual(set(result), set(SCHEMA["required"]))
     test.assertEqual(result["schema_version"], "1.0.0")
     test.assertIn(result["status"], SCHEMA["properties"]["status"]["enum"])
@@ -109,6 +116,38 @@ class ServiceTests(unittest.TestCase):
         result = self.one()
         self.assertEqual((result["status"], result["reason"]), ("WARMUP", "only 40 candles yet"))
 
+    def test_empty_warmup_has_schema_valid_null_timestamps(self):
+        self.request["items"][0].update(
+            state="WARMUP", reason="no history", pointsCount=0, timestamps=[], features=[],
+            windowStartTimestamp=None, windowEndTimestamp=None)
+        result = self.one()
+        self.assertEqual(result["status"], "WARMUP")
+        self.assertIsNone(result["window_end_timestamp"])
+        self.assertIsNone(result["as_of_timestamp"])
+
+    def test_invalid_bounds_produce_schema_valid_refusal(self):
+        for end in (-60000, NOW + 1, True, "bad", []):
+            with self.subTest(end=end):
+                request = copy.deepcopy(self.request)
+                request["items"][0]["windowEndTimestamp"] = end
+                result = self.one(request)
+                self.assertEqual(result["status"], "INVALID")
+                self.assertIsNone(result["window_end_timestamp"])
+                self.assertIsNone(result["as_of_timestamp"])
+
+    def test_schema_requires_valid_timestamps_for_ok(self):
+        result = self.one()
+        for field in ("window_end_timestamp", "as_of_timestamp"):
+            for value in (None, -60000, NOW + 1):
+                with self.subTest(field=field, value=value):
+                    self.assertFalse(VALIDATOR.is_valid(dict(result, **{field: value})))
+
+    def test_schema_generator_matches_checked_in_contract(self):
+        main = runpy.run_path(str(ROOT / "scripts/write_contract_schemas.py"))["main"]
+        with patch.dict(main.__globals__, ROOT=Path(self.tmp.name)):
+            main()
+        self.assertEqual(load_json(Path(self.tmp.name) / "schemas/prediction.schema.json"), SCHEMA)
+
     def test_bad_windows_are_invalid_without_prediction(self):
         def nan(r): r["items"][0]["features"][5][4] = float("nan")
         def infinite(r): r["items"][0]["features"][5][5] = float("inf")
@@ -124,16 +163,14 @@ class ServiceTests(unittest.TestCase):
             item["timestamps"] = item["timestamps"][:30] + [t + 60000 for t in item["timestamps"][30:]]
             item["windowEndTimestamp"] = item["timestamps"][-1]
             r["generatedAt"] = "2026-10-17T12:02:00Z"
-        def swapped_columns(r): r["featureColumns"][1:3] = ["high", "open"]
         def unsorted(r): r["items"][0]["timestamps"][10:12] = r["items"][0]["timestamps"][11:9:-1]
         def high_below_low(r):
             row = r["items"][0]["features"][7]
             row[2], row[3] = row[3] - 1, row[2] + 1
-        def wrong_timeframe(r): r["timeframe"] = "5m"
         def extra_field(r): r["items"][0]["extra"] = 1
         def unclosed(r): r["generatedAt"] = "2026-10-17T12:00:30Z"
-        cases = [nan, infinite, boolean, text, short_row, missing_candle, time_gap, swapped_columns,
-                 unsorted, high_below_low, wrong_timeframe, extra_field, unclosed]
+        cases = [nan, infinite, boolean, text, short_row, missing_candle, time_gap,
+                 unsorted, high_below_low, extra_field, unclosed]
         for mutate in cases:
             with self.subTest(mutate.__name__):
                 request = copy.deepcopy(self.request)
@@ -142,11 +179,6 @@ class ServiceTests(unittest.TestCase):
                 result = self.one(request, now_ms=now)
                 self.assertEqual(result["status"], "INVALID", result["reason"])
         self.assertEqual(self.service.receiver.count(), 0)
-
-    def test_duplicate_item_in_one_request(self):
-        self.request["items"].append(copy.deepcopy(self.request["items"][0]))
-        results = self.service.process(self.request)
-        self.assertEqual([r["status"] for r in results], ["OK", "INVALID"])
 
     def test_missing_model_gives_model_unavailable_never_neutral(self):
         self.service.close()
@@ -216,6 +248,7 @@ class HttpTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.service = Service(FAKE_BUNDLE, predict=fake_predict, clock=lambda: NOW,
+                               delivery_backoff_seconds=0,
                                receiver=LocalReceiver(Path(self.tmp.name) / "r.sqlite"))
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(self.service))
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
@@ -249,6 +282,64 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(self.call("POST", "/predict", b"{not json")[0], 400)
         self.assertEqual(self.call("POST", "/predict", b'{"items": []}')[0], 400)
         self.assertEqual(self.call("GET", "/nope")[0], 404)
+
+    def test_delivery_failure_returns_503_and_retry_is_safe(self):
+        request = load_json(ROOT / "fixtures/contracts/ready-request.json")
+        # Continue through a mixed batch even when its first delivery fails.
+        request["items"].append(dict(copy.deepcopy(request["items"][0]), symbol="TEST_B"))
+        accept = self.service.receiver.accept
+        def down_for_first(result):
+            if result["symbol"] == "TEST_A":
+                raise OSError("receiver unavailable")
+            return accept(result)
+        with patch.object(self.service.receiver, "accept", side_effect=down_for_first) as mocked:
+            status, body = self.call("POST", "/predict", json.dumps(request))
+        self.assertEqual(status, 503)
+        self.assertEqual([r["status"] for r in body["results"]], ["ERROR", "OK"])
+        self.assertEqual(mocked.call_count, 4)  # 3 failed attempts, then the second item
+        for result in body["results"]:
+            check_result_shape(self, result)
+        self.assertIn("Delivery failed", body["results"][0]["reason"])
+        self.assertEqual(self.service.receiver.count(), 1)
+        status, body = self.call("POST", "/predict", json.dumps(request))
+        self.assertEqual((status, [r["status"] for r in body["results"]]), (200, ["OK", "OK"]))
+        self.assertEqual(self.service.receiver.count(), 2)
+
+    def test_unacknowledged_write_can_be_retried_without_duplicate(self):
+        request = load_json(ROOT / "fixtures/contracts/ready-request.json")
+        accept = self.service.receiver.accept
+        def acknowledgement_lost(result):
+            accept(result)
+            raise OSError("acknowledgement lost")
+        with patch.object(self.service.receiver, "accept", side_effect=acknowledgement_lost):
+            status, body = self.call("POST", "/predict", json.dumps(request))
+        self.assertEqual((status, body["results"][0]["status"]), (503, "ERROR"))
+        check_result_shape(self, body["results"][0])
+        self.assertEqual(self.service.receiver.count(), 1)
+        self.assertEqual(self.call("POST", "/predict", json.dumps(request))[0], 200)
+        self.assertEqual(self.service.receiver.count(), 1)
+
+    def test_bad_envelope_is_rejected_before_any_inference_or_delivery(self):
+        def duplicate_at_end(r):
+            r["items"].extend([dict(copy.deepcopy(r["items"][0]), symbol="TEST_B"),
+                               copy.deepcopy(r["items"][0])])
+        def swapped_columns(r): r["featureColumns"][0:2] = ["open", "rd_value"]
+        def wrong_timeframe(r): r["timeframe"] = "5m"
+        def wrong_lookback(r): r["lookbackSteps"] = 32
+        def bad_generated(r): r["generatedAt"] = None
+        def extra_field(r): r["unexpected"] = True
+        def bad_last_symbol(r): r["items"].append(dict(r["items"][0], symbol=" "))
+        for mutate in (duplicate_at_end, swapped_columns, wrong_timeframe, wrong_lookback,
+                       bad_generated, extra_field, bad_last_symbol):
+            with self.subTest(mutate=mutate.__name__):
+                request = load_json(ROOT / "fixtures/contracts/ready-request.json")
+                mutate(request)
+                with patch.object(self.service, "_predict", wraps=fake_predict) as predict:
+                    with self.assertRaises(ValidationError):
+                        self.service.process(request)
+                    self.assertEqual(self.call("POST", "/predict", json.dumps(request))[0], 400)
+                predict.assert_not_called()
+                self.assertEqual(self.service.receiver.count(), 0)
 
 
 if __name__ == "__main__":

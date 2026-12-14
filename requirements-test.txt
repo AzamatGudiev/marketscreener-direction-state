@@ -1,0 +1,2 @@
+# JSON Schema validation in service contract regression tests; no runtime dependency.
+jsonschema==4.25.1

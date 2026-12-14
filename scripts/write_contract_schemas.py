@@ -15,6 +15,7 @@ def save(relative, value):
 def main():
     number={"type":"number"}
     timestamp={"type":"integer","minimum":0,"multipleOf":60000}
+    nullable_timestamp={"anyOf":[timestamp,{"type":"null"}]}
     row={"type":"array","minItems":6,"maxItems":6,"items":number}
     item={"type":"object","additionalProperties":False,
           "required":["symbol","state","reason","pointsCount","windowStartTimestamp","windowEndTimestamp","timestamps","features"],
@@ -39,7 +40,7 @@ def main():
                       "items":{"type":"array","minItems":1,"items":item}}})
     props={
         "schema_version":{"const":"1.0.0"},"symbol":{"type":"string","minLength":1},"timeframe":{"const":"1m"},
-        "window_end_timestamp":timestamp,"as_of_timestamp":timestamp,"generated_at":{"type":"string","format":"date-time"},
+        "window_end_timestamp":nullable_timestamp,"as_of_timestamp":nullable_timestamp,"generated_at":{"type":"string","format":"date-time"},
         "model_version":{"type":"string","minLength":1},"feature_schema_version":{"type":"string","minLength":1},
         "label_definition_version":{"type":"string","minLength":1},"processing_id":{"type":"string","minLength":1},
         "status":{"enum":["OK","WARMUP","STALE","INVALID","MODEL_UNAVAILABLE","ERROR"]},
@@ -51,7 +52,7 @@ def main():
         "$schema":"https://json-schema.org/draft/2020-12/schema","title":"MarketScreener internal prediction v1",
         "type":"object","additionalProperties":False,"required":list(props),"properties":props,
         "allOf":[{"if":{"properties":{"status":{"const":"OK"}}},
-                   "then":{"properties":{"prediction":{"type":"integer"},"class_name":{"type":"string"},"probabilities":{"type":"array"},"confidence":{"type":"number"}}},
+                   "then":{"properties":{"window_end_timestamp":timestamp,"as_of_timestamp":timestamp,"prediction":{"type":"integer"},"class_name":{"type":"string"},"probabilities":{"type":"array"},"confidence":{"type":"number"}}},
                    "else":{"properties":{"prediction":{"type":"null"},"class_name":{"type":"null"},"probabilities":{"type":"null"},"confidence":{"type":"null"},"reason":{"minLength":1}}}}]})
     save("templates/feature-schema.template.json",{
         "status":"draft","version":"direction-features-v1","lookback_steps":64,"input_columns":columns,
