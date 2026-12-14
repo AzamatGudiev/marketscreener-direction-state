@@ -1,0 +1,11 @@
+{
+  "host": "127.0.0.1",
+  "port": 8080,
+  "model_root": ".",
+  "model_sha256": "8ec512305094150a31c0535acb4be8751ac76194c40abb3610f1089645e98881",
+  "receiver_db": ".build/service/receiver.sqlite",
+  "delivery_attempts": 3,
+  "delivery_backoff_seconds": 0.2,
+  "max_body_bytes": 1048576,
+  "log_level": "INFO"
+}
